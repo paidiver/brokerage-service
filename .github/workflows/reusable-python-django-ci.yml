@@ -79,5 +79,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gdal-bin libgdal-dev
+      - run: uv sync --locked --no-default-groups --group test
       - name: Run tests
-        run: uv run --locked --only-group test pytest -ra -v
+        run: uv run --locked --no-default-groups --group test pytest -ra -v

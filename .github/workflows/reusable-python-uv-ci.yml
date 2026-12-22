@@ -37,8 +37,8 @@ jobs:
           version: ${{ inputs.uv_version }}
           enable-cache: true
           python-version: ${{ inputs.python_version }}
-      - run: uv sync --locked --only-group test
-      - run: uv run --locked --only-group test pytest -ra -v
+      - run: uv sync --locked --no-default-groups --group test
+      - run: uv run --locked --no-default-groups --group test pytest -ra -v
 
   build:
     name: Build package
