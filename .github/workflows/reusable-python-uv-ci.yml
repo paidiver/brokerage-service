@@ -1,0 +1,55 @@
+name: Reusable Python uv CI
+
+on:
+  workflow_call:
+    inputs:
+      python_version:
+        required: false
+        default: "3.13"
+        type: string
+      uv_version:
+        required: false
+        default: "0.9.22"
+        type: string
+
+jobs:
+  lint:
+    name: Lint and format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ inputs.uv_version }}
+          enable-cache: true
+          python-version: ${{ inputs.python_version }}
+      - run: uv sync --locked --only-group lint
+      - run: uv run --locked --only-group lint ruff check .
+      - run: uv run --locked --only-group lint ruff format --check .
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ inputs.uv_version }}
+          enable-cache: true
+          python-version: ${{ inputs.python_version }}
+      - run: uv sync --locked --only-group test
+      - run: uv run --locked --only-group test pytest -ra -v
+
+  build:
+    name: Build package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ inputs.uv_version }}
+          enable-cache: true
+          python-version: ${{ inputs.python_version }}
+      - run: uv sync --locked --only-group build
+      - run: uv build
+      - run: uv run --locked --only-group build twine check dist/*

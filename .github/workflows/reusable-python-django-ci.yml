@@ -28,7 +28,7 @@ on:
 
 jobs:
   lint:
-    name: Lint (tox -e lint)
+    name: Lint and format
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,11 +37,12 @@ jobs:
           version: ${{ inputs.uv_version }}
           enable-cache: true
           python-version: ${{ inputs.python_version }}
-      - name: Run lint
-        run: uv run --locked --no-default-groups --group test tox -e lint
+      - run: uv sync --locked --only-group lint
+      - run: uv run --locked --only-group lint ruff check .
+      - run: uv run --locked --only-group lint ruff format --check .
 
   test:
-    name: Tests (tox)
+    name: Tests
     runs-on: ubuntu-latest
     services:
       db:
@@ -78,7 +79,5 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gdal-bin libgdal-dev
-      - name: Run migrations
-        run: uv run --locked --no-default-groups python manage.py migrate --noinput
       - name: Run tests
-        run: uv run --locked --no-default-groups --group test tox -e py313
+        run: uv run --locked --only-group test pytest -ra -v
